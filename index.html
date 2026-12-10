@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>设备维修记录</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#f0f2f5;color:#1f2329;line-height:1.65;padding-bottom:40px}
+  .top{background:linear-gradient(135deg,#1677ff,#4096ff);color:#fff;padding:16px 16px 46px}
+  .top h1{font-size:18px;display:flex;align-items:center;gap:7px}
+  .top p{font-size:11px;opacity:.9;margin-top:4px}
+  .role{display:inline-block;font-size:11px;background:rgba(255,255,255,.22);border-radius:9px;padding:1px 8px;margin-left:6px;vertical-align:2px}
+  .wrap{max-width:820px;margin:-34px auto 0;padding:0 12px}
+  .stat{display:flex;gap:8px;margin-bottom:11px}
+  .stat div{flex:1;background:#fff;border-radius:10px;padding:11px 4px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+  .stat b{display:block;font-size:19px;color:#1677ff}
+  .stat small{color:#888;font-size:11px}
+  .flt{display:flex;gap:8px;margin-bottom:9px}
+  .flt select,.flt input{flex:1;border:none;border-radius:9px;padding:10px;font-size:13px;outline:none;box-shadow:0 2px 8px rgba(0,0,0,.05);background:#fff}
+  .flt button{background:#1677ff;color:#fff;border:none;border-radius:9px;padding:0 13px;font-size:14px;font-weight:600}
+  .ops{display:flex;gap:8px;margin-bottom:11px;flex-wrap:wrap}
+  .ops button{flex:1;min-width:29%;background:#fff;border:none;border-radius:8px;padding:8px 4px;font-size:12px;color:#1677ff;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+  .ops button.warn{color:#cf1322}
+  .mine{font-size:12px;color:#1677ff;background:#e8f2ff;border-radius:8px;padding:7px 11px;margin-bottom:10px}
+  .card{background:#fff;border-radius:11px;padding:13px 15px;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+  .card .l1{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+  .card .no{font-size:12px;color:#8c8c8c}
+  .card .dev{font-size:15px;font-weight:600;margin-bottom:5px}
+  .card .ph{font-size:13px;color:#555;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:9px;font-weight:500}
+  .p1{background:#fff1f0;color:#cf1322;border:1px solid #ffa39e}
+  .p2{background:#fff7e6;color:#d46b08;border:1px solid #ffd591}
+  .p3{background:#f6ffed;color:#389e0d;border:1px solid #b7eb8f}
+  .detail{margin-top:10px;border-top:1px dashed #e5e6eb;padding-top:9px;font-size:13px;display:none}
+  .detail.on{display:block}
+  .detail h4{font-size:13px;color:#1677ff;margin:7px 0 3px}
+  .detail p,.detail li{color:#444;font-size:13px}
+  .detail ol,.detail ul{padding-left:18px}
+  .pics{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+  .pics img{width:72px;height:72px;object-fit:cover;border-radius:7px;border:1px solid #eee}
+  .more{text-align:center;color:#1677ff;font-size:13px;margin-top:8px}
+  .mask{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;z-index:9}
+  .mask.on{display:block}
+  .sheet{position:fixed;left:0;right:0;bottom:0;background:#fff;border-radius:16px 16px 0 0;padding:16px 16px 24px;z-index:10;max-height:90vh;overflow:auto;display:none}
+  .sheet.on{display:block}
+  .sheet h3{font-size:16px;margin-bottom:12px;text-align:center}
+  .sheet label{display:block;font-size:12px;color:#666;margin:9px 0 4px}
+  .sheet input[type=text],.sheet input[type=number],.sheet textarea,.sheet select{width:100%;border:1px solid #d9d9d9;border-radius:8px;padding:9px 10px;font-size:14px;outline:none;font-family:inherit}
+  .sheet textarea{resize:vertical;min-height:56px}
+  .addpic{display:inline-block;border:1px dashed #1677ff;color:#1677ff;border-radius:8px;padding:7px 13px;font-size:13px;margin-top:4px}
+  .prev{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .prev div{position:relative}
+  .prev img{width:64px;height:64px;object-fit:cover;border-radius:7px}
+  .prev span{position:absolute;top:-6px;right:-6px;background:#cf1322;color:#fff;width:18px;height:18px;border-radius:50%;font-size:11px;text-align:center;line-height:18px}
+  .btns{display:flex;gap:9px;margin-top:15px}
+  .btns button{flex:1;border:none;border-radius:9px;padding:11px;font-size:15px;font-weight:600}
+  .save{background:#1677ff;color:#fff}
+  .cancel{background:#f2f3f5;color:#555}
+  .del{background:#fff1f0;color:#cf1322;border:1px solid #ffa39e}
+  .login{max-width:360px;margin:70px auto 0;background:#fff;border-radius:14px;padding:22px}
+  .login h2{font-size:17px;text-align:center;margin-bottom:14px}
+  .login input{width:100%;border:1px solid #d9d9d9;border-radius:8px;padding:11px;margin-bottom:10px;font-size:15px;outline:none}
+  .login button{width:100%;background:#1677ff;color:#fff;border:none;border-radius:9px;padding:11px;font-size:15px;font-weight:600}
+  .login .tip{font-size:11px;color:#999;margin-top:12px;text-align:center}
+  .setrow{background:#fff;border-radius:11px;padding:13px 15px;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+  .setrow input{width:100%;border:1px solid #d9d9d9;border-radius:8px;padding:9px;margin-top:5px;font-size:13px}
+  .bar{height:9px;border-radius:5px;background:#eef0f3;overflow:hidden;margin-top:4px}
+  .bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#1677ff,#69b1ff)}
+  .rk{font-size:13px;margin-bottom:9px}
+  .rk div.t{display:flex;justify-content:space-between}
+  .rk span.n{color:#555}
+  .rk span.v{color:#1677ff;font-weight:600}
+  .col{display:flex;align-items:flex-end;gap:6px;height:96px;padding-top:6px}
+  .col div{flex:1;background:linear-gradient(180deg,#69b1ff,#1677ff);border-radius:5px 5px 0 0;position:relative;min-height:2px}
+  .col div i{position:absolute;top:-15px;left:0;right:0;text-align:center;font-size:10px;color:#1677ff;font-style:normal}
+  .col div b{position:absolute;bottom:-17px;left:0;right:0;text-align:center;font-size:10px;color:#999;font-weight:400}
+  .colwrap{padding-bottom:20px}
+  .ddbtn{width:100%;background:#fff;border:1px dashed #1677ff;color:#1677ff;border-radius:8px;padding:9px;margin-top:6px;font-size:13px}
+  .empty{text-align:center;color:#aaa;font-size:13px;padding:34px 0}
+  .foot{text-align:center;color:#aaa;font-size:11px;margin-top:16px}
+</style>
+</head>
+<body>
+
+<div id="appLogin" style="display:none">
+  <div class="login">
+    <h2>设备维修记录 · 登录</h2>
+    <input type="text" id="u" placeholder="姓名 / 账号">
+    <input type="password" id="p" placeholder="密码">
+    <button onclick="doLogin()">登 录</button>
+    <button class="ddbtn" id="ddBtn" onclick="ddLogin()">钉钉内一键进入（免输密码）</button>
+    <div class="tip" id="ddTip">首次使用请用管理员账号进入，在「管理」里创建员工账号<br>默认管理员：admin / admin888（首次登录后请改密码）</div>
+  </div>
+</div>
+
+<div id="appMain" style="display:none">
+  <div class="top">
+    <h1>设备维修记录<span class="role" id="roleTag"></span></h1>
+    <p>新东厂区 · 自动化设备管理（内部）</p>
+  </div>
+
+  <div class="wrap">
+    <div class="stat">
+      <div><b id="s1">0</b><small>本月工单</small></div>
+      <div><b id="s2">0</b><small>停机分钟</small></div>
+      <div><b id="s3">0</b><small>待跟进</small></div>
+    </div>
+
+    <div class="flt">
+      <select id="f_dev">
+        <option value="">全部设备</option>
+        <option>1# 自动包装线</option><option>2# 自动包装线</option><option>3# 自动包装线</option>
+        <option>码垛机器人</option><option>视觉检测</option><option>输送线</option><option>空压站</option><option>其他</option>
+      </select>
+      <select id="f_shift">
+        <option value="">全部班次</option><option>白班</option><option>夜班</option>
+      </select>
+      <input id="kw" placeholder="搜索">
+    </div>
+    <div class="flt">
+      <select id="f_lv">
+        <option value="">全部等级</option><option>P1</option><option>P2</option><option>P3</option>
+      </select>
+      <select id="f_who"><option value="">全部维修人</option></select>
+      <button onclick="openForm()">+ 新增</button>
+    </div>
+
+    <div class="ops">
+      <button onclick="exportCSV()">导出 Excel(CSV)</button>
+      <button onclick="exportJSON()">备份数据</button>
+      <button onclick="document.getElementById('imp').click()">导入备份</button>
+      <input id="imp" type="file" accept=".json" style="display:none" onchange="importJSON(event)">
+      <button onclick="openSet()">⚙ 管理</button>
+      <button class="warn" onclick="logout()">退出</button>
+    </div>
+
+    <div class="mine" id="mineTip" onclick="toggleBoard()" style="cursor:pointer">📊 统计看板（点击展开/收起）</div>
+    <div id="board" style="display:none">
+      <div class="setrow">
+        <div style="font-size:13px;font-weight:600;margin-bottom:8px">近 6 个月停机时长趋势（min）</div>
+        <div id="chartTrend"></div>
+      </div>
+      <div class="setrow">
+        <div style="font-size:13px;font-weight:600;margin-bottom:8px">维修人工作量排行（工单数 / 停机分钟）</div>
+        <div id="rank"></div>
+      </div>
+      <div class="stat" style="gap:8px">
+        <div style="flex:1"><b id="b1">0</b><small>平均响应(min)</small></div>
+        <div style="flex:1"><b id="b2">0</b><small>一次修复率</small></div>
+      </div>
+      <div class="setrow">
+        <div style="font-size:13px;font-weight:600;margin-bottom:8px">故障等级占比</div>
+        <div id="lvBar"></div>
+      </div>
+      <div class="setrow">
+        <div style="font-size:13px;font-weight:600;margin-bottom:8px">班次分布 / 高发设备 TOP5</div>
+        <div id="shiftBar"></div>
+        <div id="devTop" style="margin-top:8px;font-size:12px;color:#555"></div>
+      </div>
+    </div>
+    <div id="list"></div>
+    <div class="foot">数据保存在本机浏览器 · 仅内部使用</div>
+  </div>
+</div>
+
+<div class="mask" id="mask" onclick="closeAll()"></div>
+
+<div class="sheet" id="sheet">
+  <h3 id="ftitle">新增维修记录</h3>
+  <label>设备名称 / 编号 *</label>
+  <input type="text" id="i_dev" placeholder="如：3#自动包装线 SB-AU-0307">
+  <label>故障等级</label>
+  <select id="i_lv"><option value="P1">P1 停机严重</option><option value="P2" selected>P2 一般故障</option><option value="P3">P3 轻微/隐患</option></select>
+  <label>班次</label>
+  <select id="i_shift"><option>白班</option><option>夜班</option></select>
+  <label>停机时长（分钟）</label>
+  <input type="number" id="i_min" placeholder="75">
+  <label>维修人</label>
+  <input type="text" id="i_who">
+  <label>故障现象</label>
+  <textarea id="i_ph" placeholder="停机时的报警信息、位置、异常表现"></textarea>
+  <label>原因分析（每行一条）</label>
+  <textarea id="i_cz"></textarea>
+  <label>处理措施（每行一条）</label>
+  <textarea id="i_fix"></textarea>
+  <label>更换配件</label>
+  <input type="text" id="i_part" placeholder="如：编码器线缆 ENC-CB-5M ×1">
+  <label>验收结果 / 后续跟进（每行一条）</label>
+  <textarea id="i_ok"></textarea>
+  <label>现场照片（可多点几张）</label>
+  <label class="addpic" for="i_pic">＋ 拍照 / 选择图片</label>
+  <input id="i_pic" type="file" accept="image/*" capture="environment" multiple style="display:none" onchange="addPics(event)">
+  <div class="prev" id="prev"></div>
+  <div class="btns">
+    <button class="cancel" onclick="closeAll()">取消</button>
+    <button class="del" id="delBtn" onclick="delCur()" style="display:none">删除</button>
+    <button class="save" onclick="saveRec()">保存</button>
+  </div>
+</div>
+
+<div class="sheet" id="set">
+  <h3>管理后台（仅管理员）</h3>
+  <div class="setrow">
+    <label>钉钉机器人 Webhook（保存后新建工单自动推群）</label>
+    <input type="text" id="s_hook" placeholder="https://oapi.dingtalk.com/robot/send?access_token=...">
+    <label>加签密钥 SEC（机器人安全设置选「加签」时才填）</label>
+    <input type="text" id="s_sec" placeholder="SEC 开头，可留空">
+    <div style="margin-top:9px"><button class="save" style="border:none;border-radius:8px;padding:8px 14px" onclick="saveSet()">保存设置</button>
+    <button style="background:#f2f3f5;border:none;border-radius:8px;padding:8px 14px;margin-left:6px" onclick="testHook()">测试推送</button></div>
+  </div>
+  <div class="setrow">
+    <label>钉钉免登（可选）：AppKey / AppSecret / AgentId</label>
+    <input type="text" id="s_appkey" placeholder="AppKey">
+    <input type="text" id="s_appsecret" placeholder="AppSecret" style="margin-top:5px">
+    <input type="text" id="s_agent" placeholder="AgentId" style="margin-top:5px">
+    <div style="font-size:11px;color:#999;margin-top:6px">open.dingtalk.com 建企业内部应用 → 凭证与基础信息取 AppKey/Secret；应用「应用主页」和「redirect_uri」填本页网址（需在钉钉后台配置可信域名）。员工钉钉账号需与下方账号的工号或姓名一致。</div>
+    <div style="margin-top:9px"><button class="save" style="border:none;border-radius:8px;padding:8px 14px" onclick="saveSet()">保存设置</button></div>
+  </div>
+  <div class="setrow">
+    <label>员工账号（工号 空格 姓名 空格 密码，每行一个）</label>
+    <textarea id="s_users" style="width:100%;border:1px solid #d9d9d9;border-radius:8px;padding:9px;min-height:90px;font-family:inherit"></textarea>
+    <div style="margin-top:9px"><button class="save" style="border:none;border-radius:8px;padding:8px 14px" onclick="saveUsers()">保存账号</button></div>
+    <div style="font-size:11px;color:#999;margin-top:6px">管理员账号：admin 空格 密码（第一行）。管理员看全部数据，员工只看自己填的。</div>
+  </div>
+  <div class="btns"><button class="cancel" onclick="closeAll()">关闭</button></div>
+</div>
+
+<script>
+var KEY='wx_records_v3',UK='wx_users_v3',CK='wx_cfg_v3',SK='wx_session_v3';
+var data=[],users=[],cfg={},pics=[],cur=null,me=null;
+try{data=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){data=[]}
+try{users=JSON.parse(localStorage.getItem(UK)||'[]')}catch(e){users=[]}
+try{cfg=JSON.parse(localStorage.getItem(CK)||'{}')}catch(e){cfg={}}
+if(!users.length)users=[{u:'admin',n:'管理员',p:'admin888',r:'admin'}];
+if(!data.length){
+  data=[{id:1,no:'WX-20261210-001',dev:'3# 自动包装线 SB-AU-0307',lv:'P2',shift:'白班',min:75,who:'李四',date:'2026-12-10',by:'admin',
+    ph:'运行至封口工位自动停机，HMI 报“伺服轴跟随误差超限”，伴随轻微焦味。',
+    cz:['编码器线缆长期弯折导致信号丢脉冲','抱闸线圈供电接触不良'],
+    fix:['更换编码器线缆 ENC-CB-5M 并加拖链护套','更换抱闸继电器 RY-24V-2P'],
+    part:'编码器线缆 ENC-CB-5M ×1；抱闸继电器 RY-24V-2P ×1',
+    ok:['连续空载 30min 无报警','带料试产 200 件合格率 100%'],imgs:[]}];
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){alert('本地空间不足，请删除部分照片或导出备份后清理')}}
+function saveU(){localStorage.setItem(UK,JSON.stringify(users))}
+function saveC(){localStorage.setItem(CK,JSON.stringify(cfg))}
+function pad(n){return n<10?'0'+n:''+n}
+function today(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function esc(s){return String(s==null?'':s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+function lines(s){return String(s||'').split(/\n+/).filter(function(x){return x.trim()})}
+function isAdmin(){return me&&me.r==='admin'}
+function visible(){return isAdmin()?data:data.filter(function(r){return r.by===me.u})}
+
+function doLogin(){
+  var u=document.getElementById('u').value.trim(),p=document.getElementById('p').value;
+  var f=users.filter(function(x){return x.u===u&&x.p===p})[0];
+  if(!f){alert('账号或密码错误');return}
+  me={u:f.u,n:f.n,r:f.r};localStorage.setItem(SK,JSON.stringify(me));
+  document.getElementById('p').value='';enter();
+}
+function logout(){localStorage.removeItem(SK);me=null;location.reload()}
+function enter(){
+  document.getElementById('appLogin').style.display='none';
+  document.getElementById('appMain').style.display='block';
+  document.getElementById('roleTag').textContent=isAdmin()?'管理员':'员工';
+  document.getElementById('i_who').value=me.n==='管理员'?'':me.n;
+  var sel=document.getElementById('f_who');
+  sel.innerHTML='<option value="">全部维修人</option>'+uniq('who').map(function(x){return '<option>'+esc(x)+'</option>'}).join('');
+  document.getElementById('mineTip').textContent=isAdmin()?'当前为管理员视角：可查看并管理全部工单':'当前为员工视角：仅显示本人填写的工单（共 '+data.filter(function(r){return r.by===me.u}).length+' 条）';
+  render();
+}
+function uniq(k){var a={};visible().forEach(function(r){if(r[k])a[r[k]]=1});return Object.keys(a)}
+function match(r){
+  var kw=(document.getElementById('kw').value||'').trim().toLowerCase();
+  if(document.getElementById('f_dev').value&&r.dev!==document.getElementById('f_dev').value)return false;
+  if(document.getElementById('f_shift').value&&r.shift!==document.getElementById('f_shift').value)return false;
+  if(document.getElementById('f_lv').value&&r.lv!==document.getElementById('f_lv').value)return false;
+  if(document.getElementById('f_who').value&&r.who!==document.getElementById('f_who').value)return false;
+  if(kw&&(r.dev+r.no+r.ph+r.who+(r.part||'')).toLowerCase().indexOf(kw)<0)return false;
+  return true;
+}
+function render(){
+  if(!me)return;
+  var arr=visible().filter(match).slice().reverse(),h='';
+  arr.forEach(function(r){
+    var imgs=(r.imgs||[]).map(function(s){return '<img src="'+s+'" onclick="event.stopPropagation();view(this.src)">'}).join('');
+    h+='<div class="card">'+
+      '<div class="l1"><span class="no">'+esc(r.no)+' · '+esc(r.date)+(r.shift?' · '+esc(r.shift):'')+'</span><span class="tag '+r.lv.toLowerCase()+'">'+r.lv+'</span></div>'+
+      '<div class="dev">'+esc(r.dev)+'</div>'+
+      '<div class="ph">'+esc(r.ph)+'</div>'+
+      (imgs?'<div class="pics">'+imgs+'</div>':'')+
+      '<div class="no" style="margin-top:5px">停机 '+esc(r.min||0)+' min ｜ 维修：'+esc(r.who||'-')+(isAdmin()?' ｜ 填报：'+esc((users.filter(function(x){return x.u===r.by})[0]||{}).n||r.by):'')+'</div>'+
+      '<div class="more" onclick="toggle('+r.id+')">展开详情 ▾</div>'+
+      '<div class="detail" id="d'+r.id+'">'+
+        '<h4>故障现象</h4><p>'+esc(r.ph)+'</p>'+
+        (imgs?'<h4>现场照片</h4><div class="pics">'+imgs+'</div>':'')+
+        '<h4>原因分析</h4><ol>'+lines(r.cz).map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ol>'+
+        '<h4>处理措施</h4><ol>'+lines(r.fix).map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ol>'+
+        '<h4>更换配件</h4><p>'+(esc(r.part)||'无')+'</p>'+
+        '<h4>验收 / 跟进</h4><ul>'+lines(r.ok).map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>'+
+        '<div class="more" onclick="openForm('+r.id+')">'+(isAdmin()||r.by===me.u?'编辑本条 ✎':'仅管理员可编辑')+'</div>'+
+      '</div></div>';
+  });
+  document.getElementById('list').innerHTML=h||'<div class="empty">暂无记录，点右上角「+ 新增」录入</div>';
+  var v=visible(),m=today().slice(0,7);
+  document.getElementById('s1').textContent=v.filter(function(r){return (r.date||'').indexOf(m)===0}).length;
+  document.getElementById('s2').textContent=v.reduce(function(a,r){return a+(+r.min||0)},0);
+  document.getElementById('s3').textContent=v.filter(function(r){return lines(r.ok).length<2}).length;
+  if(document.getElementById('board').style.display==='block')board();
+}
+function toggle(id){document.getElementById('d'+id).classList.toggle('on')}
+function toggleBoard(){var b=document.getElementById('board');b.style.display=b.style.display==='none'?'block':'none';if(b.style.display==='block')board()}
+function lastMonth(n){var d=new Date();d.setDate(1);d.setMonth(d.getMonth()-n);return d.getFullYear()+'-'+pad(d.getMonth()+1)}
+function board(){
+  var v=visible();
+  var trend=[];for(var i=5;i>=0;i--){var m=lastMonth(i);trend.push({m:m,min:v.filter(function(r){return (r.date||'').indexOf(m)===0}).reduce(function(a,r){return a+(+r.min||0)},0)})}
+  var mx=Math.max.apply(null,trend.map(function(x){return x.min}).concat([1]));
+  document.getElementById('chartTrend').innerHTML='<div class="colwrap"><div class="col">'+trend.map(function(x){return '<div style="height:'+Math.round(x.min/mx*88)+'%'+(x.min?'':' ;min-height:2px')+'"><i>'+(x.min||'')+'</i><b>'+x.m.slice(5)+'月</b></div>'}).join('')+'</div></div>';
+  var g={};v.forEach(function(r){var k=r.who||'未填';g[k]=g[k]||{n:0,min:0};g[k].n++;g[k].min+=+r.min||0});
+  var ar=Object.keys(g).map(function(k){return {k:k,n:g[k].n,min:g[k].min}}).sort(function(a,b){return b.n-a.n});
+  var mn=Math.max.apply(null,ar.map(function(x){return x.n}).concat([1]));
+  document.getElementById('rank').innerHTML=ar.length?ar.map(function(x){return '<div class="rk"><div class="t"><span class="n">'+esc(x.k)+'</span><span class="v">'+x.n+' 单 / '+x.min+' min</span></div><div class="bar"><i style="width:'+Math.round(x.n/mn*100)+'%"></i></div></div>'}).join(''):'<div class="empty" style="padding:10px 0">暂无数据</div>';
+  document.getElementById('b1').textContent=v.length?Math.round(v.reduce(function(a,r){return a+(+r.min||0)},0)/v.length):0;
+  document.getElementById('b2').textContent=v.length?Math.round(v.filter(function(r){return lines(r.ok).length>=2}).length/v.length*100)+'%':'0%';
+  var c={};v.forEach(function(r){c[r.lv]=(c[r.lv]||0)+1});
+  var tot=v.length||1;
+  document.getElementById('lvBar').innerHTML=['P1','P2','P3'].map(function(k){var p=Math.round((c[k]||0)/tot*100);return '<div class="rk"><div class="t"><span class="n">'+k+'</span><span class="v">'+(c[k]||0)+' 单 · '+p+'%</span></div><div class="bar"><i style="width:'+p+'%;background:'+(k==='P1'?'linear-gradient(90deg,#ff7875,#cf1322)':k==='P2'?'linear-gradient(90deg,#ffc069,#d46b08)':'linear-gradient(90deg,#95de64,#389e0d)')+'"></i></div></div>'}).join('');
+  var sh={};v.forEach(function(r){sh[r.shift||'未填']=(sh[r.shift||'未填']||0)+1});
+  document.getElementById('shiftBar').innerHTML=Object.keys(sh).map(function(k){var p=Math.round(sh[k]/tot*100);return '<div class="rk"><div class="t"><span class="n">'+esc(k)+'</span><span class="v">'+sh[k]+' 单 · '+p+'%</span></div><div class="bar"><i style="width:'+p+'%;background:linear-gradient(90deg,#b37feb,#722ed1)"></i></div></div>'}).join('')||'';
+  var dc={};v.forEach(function(r){dc[r.dev]=(dc[r.dev]||0)+1});
+  var dt=Object.keys(dc).map(function(k){return {k:k,n:dc[k]}}).sort(function(a,b){return b.n-a.n}).slice(0,5);
+  document.getElementById('devTop').innerHTML='<div style="font-weight:600;margin-bottom:5px">高发设备 TOP5</div>'+(dt.length?dt.map(function(x,i){return (i+1)+'. '+esc(x.k)+' — '+x.n+' 次'}).join('<br>'):'暂无数据');
+}
+function ddLogin(){
+  var inDD=/DingTalk/i.test(navigator.userAgent);
+  if(!cfg.agentId){
+    alert('未配置钉钉，请用账号密码登录。\n管理员可在「管理」里填写企业 AppKey / AppSecret 启用免登。');
+    return;
+  }
+  if(!inDD){alert('请在钉钉客户端内打开本链接，才能一键识别身份');return}
+  var u=location.href.split('#')[0];
+  location.href='https://login.dingtalk.com/oauth2/auth?redirect_uri='+encodeURIComponent(u)+
+    '&response_type=code&client_id='+encodeURIComponent(cfg.appKey||'')+'&scope=openid&state=ddlogin';
+}
+function ddCode(code){
+  if(!cfg.appKey||!cfg.appSecret){alert('免登未配置完整');return}
+  fetch('https://oapi.dingtalk.com/gettoken?appkey='+encodeURIComponent(cfg.appKey)+'&appsecret='+encodeURIComponent(cfg.appSecret))
+  .then(function(r){return r.json()}).then(function(t){
+    return fetch('https://oapi.dingtalk.com/topapi/v2/user/getuserinfo?access_token='+t.access_token,{
+      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:code})}).then(function(r){return r.json()})
+  }).then(function(d){
+    var name=(d.result&&(d.result.name||d.result.userid))||'';
+    if(!name){alert('钉钉身份获取失败：'+JSON.stringify(d).slice(0,100));return}
+    var f=users.filter(function(x){return x.u===name||x.n===name})[0];
+    if(!f){alert('钉钉账号「'+name+'」未在本系统建号，请联系管理员在「管理」中添加同名账号');return}
+    me={u:f.u,n:f.n,r:f.r};localStorage.setItem(SK,JSON.stringify(me));enter();
+  }).catch(function(e){alert('网络请求失败，请检查钉钉应用配置或改用账号登录')});
+}
+function view(src){var w=window.open('');if(w)w.document.write('<img src="'+src+'" style="max-width:100%">')}
+
+function drawPrev(){document.getElementById('prev').innerHTML=pics.map(function(s,i){return '<div><img src="'+s+'"><span onclick="rmPic('+i+')">×</span></div>'}).join('')}
+function rmPic(i){pics.splice(i,1);drawPrev()}
+function addPics(e){
+  var fs=Array.prototype.slice.call(e.target.files||[]),n=0;
+  if(!fs.length)return;
+  fs.forEach(function(f){
+    var fr=new FileReader();
+    fr.onload=function(){
+      var im=new Image();
+      im.onload=function(){
+        var w=Math.min(im.width,900),hh=Math.round(im.height*w/im.width)||w;
+        var c=document.createElement('canvas');c.width=w;c.height=hh;
+        c.getContext('2d').drawImage(im,0,0,w,hh);
+        pics.push(c.toDataURL('image/jpeg',0.6));n++;
+        if(n===fs.length){drawPrev();e.target.value=''}
+      };
+      im.src=fr.result;
+    };
+    fr.readAsDataURL(f);
+  });
+}
+function openForm(id){
+  cur=null;pics=[];drawPrev();
+  document.getElementById('delBtn').style.display='none';
+  document.getElementById('ftitle').textContent='新增维修记录';
+  ['i_dev','i_min','i_ph','i_cz','i_fix','i_part','i_ok'].forEach(function(k){document.getElementById(k).value=''});
+  document.getElementById('i_lv').value='P2';
+  document.getElementById('i_shift').value='白班';
+  document.getElementById('i_who').value=me.n==='管理员'?'':me.n;
+  if(id){cur=data.filter(function(r){return r.id===id})[0];
+    if(!isAdmin()&&cur.by!==me.u){alert('只能编辑本人填写的工单');return}
+    document.getElementById('ftitle').textContent='编辑维修记录';
+    document.getElementById('delBtn').style.display=(isAdmin()||cur.by===me.u)?'block':'none';
+    ['dev','lv','shift','min','who','ph','cz','fix','part','ok'].forEach(function(k){document.getElementById('i_'+k).value=cur[k]||''});
+    pics=(cur.imgs||[]).slice();drawPrev();}
+  document.getElementById('sheet').classList.add('on');
+  document.getElementById('mask').classList.add('on');
+}
+function closeAll(){document.getElementById('sheet').classList.remove('on');document.getElementById('set').classList.remove('on');document.getElementById('mask').classList.remove('on')}
+function saveRec(){
+  var dev=document.getElementById('i_dev').value.trim();
+  if(!dev){alert('请填写设备名称');return}
+  var o={dev:dev,lv:document.getElementById('i_lv').value,shift:document.getElementById('i_shift').value,
+    min:document.getElementById('i_min').value,who:document.getElementById('i_who').value.trim()||me.n,
+    ph:document.getElementById('i_ph').value.trim(),cz:document.getElementById('i_cz').value,
+    fix:document.getElementById('i_fix').value,part:document.getElementById('i_part').value.trim(),
+    ok:document.getElementById('i_ok').value,imgs:pics.slice(),date:today(),by:me.u};
+  if(cur){o.id=cur.id;o.no=cur.no;o.date=cur.date;o.by=cur.by;data=data.map(function(r){return r.id===cur.id?o:r})}
+  else{o.id=Date.now();o.no='WX-'+today().replace(/-/g,'')+'-'+pad(visible().length+1);data.push(o);pushHook(o)}
+  save();closeAll();render();
+}
+function delCur(){if(confirm('确认删除 '+cur.no+' ？')){data=data.filter(function(r){return r.id!==cur.id});save();closeAll();render()}}
+
+function pushHook(r){
+  if(!cfg.hook)return;
+  var txt={msgtype:'markdown',markdown:{title:'新维修工单',text:'### 🔧 新维修工单 '+r.no+'\n**设备**：'+r.dev+'\n**等级**：'+r.lv+'　**班次**：'+(r.shift||'-')+'\n**停机**：'+(r.min||0)+' min\n**维修人**：'+r.who+'\n**现象**：'+String(r.ph||'').slice(0,120)+'\n**填报**：'+me.n+'　'+r.date}};
+  var url=cfg.hook;
+  if(cfg.sec){
+    try{
+      var t=Date.now(),sign=encodeURIComponent(btoa(
+        (function(s){var o='';for(var i=0;i<s.length;i++)o+=String.fromCharCode(s.charCodeAt(i));return o})(
+          CryptoJS.HmacSHA256(t+'\n'+cfg.sec,cfg.sec))));
+      url+=(url.indexOf('?')>-1?'&':'?')+'timestamp='+t+'&sign='+sign;
+    }catch(e){}
+  }
+  fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(txt)}).catch(function(e){});
+}
+function openSet(){
+  if(!isAdmin()){alert('仅管理员可进入后台');return}
+  document.getElementById('s_hook').value=cfg.hook||'';
+  document.getElementById('s_sec').value=cfg.sec||'';
+  document.getElementById('s_appkey').value=cfg.appKey||'';
+  document.getElementById('s_appsecret').value=cfg.appSecret||'';
+  document.getElementById('s_agent').value=cfg.agentId||'';
+  document.getElementById('s_users').value=users.map(function(u){return u.u+' '+u.n+' '+(u.r==='admin'?'':'')+u.p}).join('\n');
+  document.getElementById('set').classList.add('on');
+  document.getElementById('mask').classList.add('on');
+}
+function saveSet(){
+  cfg.hook=document.getElementById('s_hook').value.trim();
+  cfg.sec=document.getElementById('s_sec').value.trim();
+  cfg.appKey=document.getElementById('s_appkey').value.trim();
+  cfg.appSecret=document.getElementById('s_appsecret').value.trim();
+  cfg.agentId=document.getElementById('s_agent').value.trim();
+  saveC();alert('已保存');
+}
+function testHook(){
+  var bak=cfg.hook;cfg.hook=document.getElementById('s_hook').value.trim();cfg.sec=document.getElementById('s_sec').value.trim();
+  if(!cfg.hook){alert('请先填写 Webhook');return}
+  var m=me;me={u:'admin',n:'管理员',r:'admin'};
+  pushHook({no:'TEST-000',dev:'测试设备',lv:'P3',shift:'白班',min:0,who:'管理员',ph:'这是一条钉钉推送测试',date:today()});
+  me=m;saveC();alert('已发送，请查看群消息');
+}
+function saveUsers(){
+  var t=document.getElementById('s_users').value.split(/\n+/),a=[];
+  t.forEach(function(line){
+    var p=line.trim().split(/\s+/);
+    if(p.length>=3&&p[0]==='admin')a.push({u:p[0],n:'管理员',p:p[2],r:'admin'});
+    else if(p.length>=3)a.push({u:p[0],n:p[1],p:p[2],r:'user'});
+  });
+  if(!a.filter(function(u){return u.u==='admin'}).length){alert('必须保留一行 admin 管理员账号');return}
+  users=a;saveU();alert('已保存 '+users.length+' 个账号');
+}
+
+function exportCSV(){
+  var head=['工单号','日期','班次','设备','等级','停机(min)','维修人','填报人','故障现象','原因分析','处理措施','更换配件','验收跟进'];
+  var rows=visible().slice().reverse().map(function(r){
+    return [r.no,r.date,r.shift||'',r.dev,r.lv,r.min,r.who,(users.filter(function(x){return x.u===r.by})[0]||{}).n||r.by,r.ph,
+      lines(r.cz).join(' / '),lines(r.fix).join(' / '),r.part||'',lines(r.ok).join(' / ')];
+  });
+  var csv='\ufeff'+[head].concat(rows).map(function(a){
+    return a.map(function(x){return '"'+String(x==null?'':x).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download=(isAdmin()?'全部维修记录_':'我的维修记录_')+today()+'.csv';a.click();
+}
+function exportJSON(){
+  if(!isAdmin()){alert('仅管理员可导出全量备份');return}
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+  a.download='维修记录备份_'+today()+'.json';a.click();
+}
+function importJSON(e){
+  if(!isAdmin()){alert('仅管理员可导入');e.target.value='';return}
+  var f=e.target.files[0];if(!f)return;
+  var fr=new FileReader();
+  fr.onload=function(){
+    try{var d=JSON.parse(fr.result);if(!Array.isArray(d))throw 0;
+      if(confirm('导入 '+d.length+' 条？同工单号覆盖')){
+        var map={};data.forEach(function(r){map[r.no]=r});d.forEach(function(r){map[r.no]=r});
+        data=Object.keys(map).sort().map(function(k){return map[k]});save();render();
+      }
+    }catch(err){alert('文件格式不对')}
+    e.target.value='';
+  };
+  fr.readAsText(f);
+}
+['kw','f_dev','f_shift','f_lv','f_who'].forEach(function(id){document.getElementById(id).oninput=render;document.getElementById(id).onchange=render});
+
+function boot(){
+  var q={};location.search.replace(/[?&]([^=]+)=([^&]*)/g,function(_,k,v){q[k]=decodeURIComponent(v)});
+  if(q.state==='ddlogin'&&q.code){document.getElementById('appLogin').style.display='block';ddCode(q.code);return}
+  var s=null;try{s=JSON.parse(localStorage.getItem(SK)||'null')}catch(e){}
+  if(s&&users.filter(function(x){return x.u===s.u&&x.p===s.p}).length){me={u:s.u,n:s.n,r:s.r};enter()}
+  else{document.getElementById('appLogin').style.display='block'}
+}
+boot();
+</script>
+</body>
+</html>
